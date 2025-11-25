@@ -1,0 +1,642 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no, viewport-fit=cover">
+    <title>Diabetic Companion</title>
+    
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Lora:wght@500;600;700&display=swap" rel="stylesheet">
+
+    <style>
+        :root {
+            /* --- CALMING BLUE PALETTE --- */
+            --primary: #0284C7; 
+            --primary-light: #E0F2FE; 
+            --primary-dark: #0C4A6E; 
+            --accent: #F59E0B; 
+            --danger: #DC2626;   
+            --success: #16A34A;  
+            --warning: #CA8A04;  
+            --highlight: #FEF9C3; 
+            --highlight-border: #FBBF24; 
+            --bg-body: #F1F5F9; 
+            --bg-card: #FFFFFF;
+            --text-main: #334155; 
+            --text-muted: #64748B; 
+            --shadow-sm: 0 1px 3px rgba(15, 23, 42, 0.1);
+            --shadow-md: 0 4px 6px -1px rgba(15, 23, 42, 0.1), 0 2px 4px -1px rgba(15, 23, 42, 0.06);
+            --radius-lg: 20px;
+            --radius-md: 14px;
+            --nav-height: 80px;
+            --safe-area-bottom: env(safe-area-inset-bottom, 20px);
+        }
+
+        * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+        body { font-family: 'Inter', sans-serif; background-color: var(--bg-body); margin: 0; padding: 0; color: var(--text-main); font-size: 17px; padding-bottom: calc(var(--nav-height) + var(--safe-area-bottom)); line-height: 1.5; }
+
+        /* --- Header --- */
+        header {
+            background-color: var(--primary-dark);
+            background-image: linear-gradient(to bottom, rgba(12, 74, 110, 0.85), rgba(2, 132, 199, 0.75)), url('https://images.unsplash.com/photo-1498837167922-ddd27525d352?auto=format&fit=crop&w=1200&q=80');
+            background-size: cover; background-position: center; color: white; padding: 50px 24px 40px; border-bottom-left-radius: 30px; border-bottom-right-radius: 30px; box-shadow: var(--shadow-md); position: relative; z-index: 10;
+        }
+        header h1 { margin: 0; font-family: 'Lora', serif; font-size: 2.2rem; font-weight: 700; letter-spacing: -0.01em; text-shadow: 0 2px 4px rgba(0,0,0,0.2); }
+        header p { margin: 8px 0 0; font-size: 1.1rem; opacity: 0.95; font-weight: 400; max-width: 80%; }
+
+        /* --- Layout & Cards --- */
+        .container { max-width: 600px; margin: 0 auto; padding: 24px 20px; }
+        .tab-content { display: none; opacity: 0; transition: opacity 0.4s ease; }
+        .tab-content.active { display: block; opacity: 1; animation: softFadeIn 0.5s ease-out; }
+        @keyframes softFadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+        .card { background: var(--bg-card); border-radius: var(--radius-lg); padding: 24px; margin-bottom: 24px; box-shadow: var(--shadow-sm); border: 1px solid rgba(226, 232, 240, 0.8); }
+        .card h2 { margin: 0 0 16px 0; font-family: 'Lora', serif; font-size: 1.4rem; color: var(--primary-dark); font-weight: 700; display: flex; align-items: center; gap: 12px; }
+        .card-hero { background: linear-gradient(180deg, #FFFFFF 0%, var(--primary-light) 100%); border-left: 6px solid var(--primary); }
+        
+        /* --- Buttons --- */
+        .btn-primary { background-color: var(--primary); color: white; border: none; width: 100%; padding: 18px; border-radius: var(--radius-lg); font-size: 1.1rem; font-weight: 600; cursor: pointer; box-shadow: 0 4px 12px rgba(2, 132, 199, 0.3); margin-top: 12px; transition: transform 0.1s; }
+        .btn-primary:active { transform: scale(0.98); background-color: var(--primary-dark); }
+        .btn-outline { background: white; color: var(--text-muted); border: 2px solid #CBD5E1; width: 100%; padding: 16px; border-radius: var(--radius-lg); font-size: 1rem; font-weight: 600; cursor: pointer; margin-top: 24px; }
+        .btn-outline:active { background: #F1F5F9; }
+        .btn-danger { background: #FEF2F2; color: var(--danger); border: 2px solid #FECACA; }
+
+        /* --- SHOP STYLES --- */
+        .aisle-title { font-size: 0.9rem; text-transform: uppercase; letter-spacing: 0.08em; color: var(--text-muted); font-weight: 700; margin: 28px 0 14px 8px; }
+        .shop-grid { display: flex; flex-direction: column; gap: 12px; }
+        .shop-item { display: flex; align-items: center; justify-content: space-between; background: white; padding: 18px; border-radius: var(--radius-md); border: 1px solid #F1F5F9; box-shadow: var(--shadow-sm); cursor: pointer; transition: all 0.2s ease; }
+        .shop-item-left { display: flex; align-items: center; flex-grow: 1; }
+        .item-name { font-size: 1.1rem; font-weight: 500; color: var(--text-main); }
+        .checkbox-circle { width: 28px; height: 28px; border-radius: 50%; border: 2px solid #CBD5E1; margin-right: 16px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; background: #F8FAFC; }
+        .checkbox-circle::after { content: ''; width: 6px; height: 12px; border: solid white; border-width: 0 3px 3px 0; transform: rotate(45deg) scale(0); transition: transform 0.2s; margin-bottom: 3px; }
+        .shop-item.checked { background: #F1F5F9; opacity: 0.6; box-shadow: none; }
+        .shop-item.checked .item-name { text-decoration: line-through; color: #94A3B8; }
+        .shop-item.checked .checkbox-circle { background: var(--text-muted); border-color: var(--text-muted); }
+        .shop-item.checked .checkbox-circle::after { transform: rotate(45deg) scale(1); }
+        .shop-item.highlight-match { background-color: var(--highlight); border: 2px solid var(--highlight-border); transform: scale(1.02); box-shadow: 0 8px 20px rgba(234, 179, 8, 0.15); z-index: 5; }
+        .shop-item.highlight-match .item-name { color: #713F12; font-weight: 700; }
+        
+        .recipe-banner { display: none; background: var(--highlight); color: #854d0e; padding: 16px 20px; border-radius: 16px; margin-bottom: 24px; align-items: center; justify-content: space-between; border: 1px solid var(--highlight-border); box-shadow: var(--shadow-sm); animation: softFadeIn 0.3s ease; }
+        .recipe-banner.visible { display: flex; }
+        .btn-clear-highlight { background: rgba(255,255,255,0.6); border: 1px solid #854d0e; border-radius: 20px; padding: 8px 16px; color: #854d0e; font-size: 0.85rem; font-weight: 700; cursor: pointer; }
+        .btn-recipe { background-color: var(--primary-light); color: var(--primary-dark); border: 1px solid transparent; padding: 8px 14px; border-radius: 20px; font-size: 0.85rem; font-weight: 600; margin-left: 10px; cursor: pointer; flex-shrink: 0; }
+
+        /* --- Plate & Slices --- */
+        .plate-container { display: flex; justify-content: center; margin: 30px 0; position: relative; height: 300px; }
+        .plate-svg { width: 280px; height: 280px; filter: drop-shadow(0 10px 25px rgba(2, 132, 199, 0.15)); position: relative; z-index: 1; }
+        .plate-slice { cursor: pointer; transition: transform 0.2s ease, filter 0.2s; }
+        .plate-slice:active { transform: scale(0.98); }
+        .plate-slice.active { filter: brightness(1.1); }
+        .plate-popups { position: absolute; top: 0; left: 0; width: 100%; height: 100%; pointer-events: none; z-index: 10; }
+        .food-bubble { position: absolute; background: white; padding: 8px 16px; border-radius: 20px; box-shadow: 0 4px 15px rgba(0,0,0,0.1); font-size: 0.85rem; font-weight: 700; color: var(--text-main); display: flex; align-items: center; gap: 6px; opacity: 0; transform: scale(0); transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275); border: 1px solid rgba(0,0,0,0.05); pointer-events: auto; }
+        .food-bubble.show { opacity: 1; transform: scale(1); }
+        .bubble-veg-1 { top: 30%; left: 5%; border-left: 4px solid var(--success); }
+        .bubble-veg-2 { top: 60%; left: 0%; border-left: 4px solid var(--success); }
+        .bubble-pro-1 { top: 5%; right: 5%; border-left: 4px solid var(--danger); }
+        .bubble-pro-2 { top: 35%; right: 0%; border-left: 4px solid var(--danger); }
+        .bubble-carb-1 { bottom: 25%; right: 0%; border-left: 4px solid var(--warning); }
+        .bubble-carb-2 { bottom: 5%; right: 15%; border-left: 4px solid var(--warning); }
+        .slice-text { font-family: 'Inter', sans-serif; font-weight: 700; font-size: 14px; fill: #fff; text-shadow: 0 1px 3px rgba(0,0,0,0.3); pointer-events: none; }
+        .slice-text-dark { fill: #5D4037; text-shadow: none; }
+        .slice-icon { font-size: 24px; pointer-events: none; }
+
+        /* --- Other components --- */
+        .food-guide-item { display: flex; gap: 16px; padding: 18px 0; border-bottom: 1px solid #F1F5F9; }
+        .status-pill { width: 6px; height: 44px; border-radius: 6px; flex-shrink: 0; }
+        .sos-card { background: #FEF2F2; border-left: 5px solid var(--danger); padding: 24px; border-radius: var(--radius-md); margin-top: 24px; margin-bottom: 24px; }
+        .card.disclaimer { background-color: #F1F5F9; border: none; }
+        .card.disclaimer h2 { color: #64748B; }
+        .habit-stack { display: flex; flex-direction: column; gap: 16px; }
+        .habit-card { background: white; border-radius: var(--radius-lg); box-shadow: var(--shadow-sm); overflow: hidden; transition: all 0.2s; border: 1px solid #F1F5F9; }
+        .habit-header { padding: 22px; display: flex; align-items: center; cursor: pointer; background: white; }
+        .habit-card.done .habit-header { background: var(--primary-light); }
+        .habit-checkbox { width: 30px; height: 30px; border-radius: 50%; border: 2px solid #CBD5E1; margin-right: 18px; display: flex; align-items: center; justify-content: center; flex-shrink: 0; transition: all 0.2s; background: white; }
+        .habit-card.done .habit-checkbox { background: var(--primary); border-color: var(--primary); color: white; }
+        .habit-info { flex-grow: 1; }
+        .habit-title { font-weight: 600; font-size: 1.05rem; color: var(--text-main); display: block; }
+        .habit-subtitle { font-size: 0.9rem; color: var(--text-muted); margin-top: 3px; display: block; }
+        .habit-expand-btn { padding: 10px; color: var(--text-muted); opacity: 0.6; transform: rotate(0deg); transition: transform 0.3s; }
+        .habit-card.open .habit-expand-btn { transform: rotate(180deg); opacity: 1; }
+        .habit-details { max-height: 0; overflow: hidden; transition: max-height 0.3s cubic-bezier(0, 1, 0, 1); background: #F8FAFC; border-top: 1px solid #F1F5F9; }
+        .habit-card.open .habit-details { max-height: 500px; transition: max-height 0.3s ease-in-out; overflow-y: auto; }
+        .details-content { padding: 24px; font-size: 0.95rem; color: var(--text-main); line-height: 1.7; }
+        
+        /* --- Journal & Glucose --- */
+        .tip-box { background: linear-gradient(135deg, #fff7ed, #ffedd5); border: 1px solid #fed7aa; border-radius: 16px; padding: 20px; display: flex; gap: 16px; margin-bottom: 24px; }
+        .tip-icon { font-size: 1.5rem; background: #fff; width: 40px; height: 40px; border-radius: 50%; display: flex; align-items: center; justify-content: center; box-shadow: 0 2px 5px rgba(0,0,0,0.05); flex-shrink: 0; }
+        .symptom-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-bottom: 24px; }
+        .symptom-btn { background: white; border: 1px solid #E2E8F0; border-radius: 16px; padding: 16px; text-align: center; cursor: pointer; box-shadow: var(--shadow-sm); height: 100px; display:flex; flex-direction:column; align-items:center; justify-content:center; }
+        .symptom-btn.logged { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+        .sym-icon { font-size: 1.8rem; margin-bottom: 8px; display: block; }
+        .journal-input { width: 100%; padding: 16px; border: 1px solid #E2E8F0; border-radius: 16px; background: #F8FAFC; font-family: 'Inter', sans-serif; font-size: 1rem; resize: vertical; min-height: 80px; margin-top: 8px; }
+        .history-item { background: white; border-radius: 16px; padding: 16px; margin-bottom: 12px; border: 1px solid #F1F5F9; box-shadow: var(--shadow-sm); }
+        .history-date { font-size: 0.8rem; color: var(--text-muted); font-weight: 600; margin-bottom: 8px; display: flex; justify-content: space-between; }
+        .history-tag { padding: 2px 8px; border-radius: 4px; font-size: 0.75rem; color: white; font-weight: 700; margin-right: 4px; margin-bottom: 4px; display: inline-block; }
+        .del-entry { color: #94A3B8; cursor: pointer; background: none; border: none; font-size: 1.2rem; }
+
+        .gluc-big-input { font-size: 3rem; text-align: center; border: none; border-bottom: 2px solid #E2E8F0; width: 100%; padding: 10px; font-weight: 700; color: var(--primary-dark); background: transparent; font-family: 'Inter', sans-serif; }
+        .gluc-context-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 20px; }
+        .gluc-context-btn { padding: 12px; border: 1px solid #E2E8F0; border-radius: 12px; background: white; color: var(--text-muted); font-weight: 600; font-size: 0.9rem; cursor: pointer; transition: all 0.2s; }
+        .gluc-context-btn.active { background: var(--primary-light); border-color: var(--primary); color: var(--primary-dark); }
+        .gluc-reading-val { font-size: 1.5rem; font-weight: 700; margin-right: 8px; }
+        .gluc-val-low { color: var(--danger); } .gluc-val-norm { color: var(--success); } .gluc-val-high { color: #F97316; }
+
+        /* --- Modals --- */
+        .modal-overlay { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(15, 23, 42, 0.6); backdrop-filter: blur(6px); z-index: 3000; display: flex; align-items: center; justify-content: center; opacity: 0; pointer-events: none; transition: opacity 0.3s; }
+        .modal-overlay.show { opacity: 1; pointer-events: all; }
+        .modal-card { background: white; width: 88%; max-width: 420px; padding: 36px; border-radius: 24px; box-shadow: var(--shadow-md); text-align: center; }
+        .recipe-modal { position: fixed; bottom: 0; left: 0; width: 100%; background: #FFFFFF; border-top-left-radius: 30px; border-top-right-radius: 30px; padding: 32px; box-shadow: 0 -10px 50px rgba(0,0,0,0.15); z-index: 3100; transform: translateY(110%); transition: transform 0.35s cubic-bezier(0.16, 1, 0.3, 1); max-height: 85vh; overflow-y: auto; }
+        .recipe-modal.show { transform: translateY(0); }
+        .recipe-header { display: flex; justify-content: space-between; align-items: start; margin-bottom: 24px; border-bottom: 1px solid #F1F5F9; padding-bottom: 20px; }
+        .recipe-title { font-family: 'Lora', serif; font-size: 1.75rem; font-weight: 700; color: var(--primary-dark); margin: 0; }
+        .recipe-close { background: #F1F5F9; border: none; width: 40px; height: 40px; border-radius: 50%; font-size: 1.4rem; cursor: pointer; color: var(--text-muted); display: flex; align-items: center; justify-content: center; padding-bottom: 4px; }
+        .swell-selector { display: flex; justify-content: space-between; gap: 8px; margin: 16px 0; }
+        .swell-btn { flex: 1; padding: 12px 4px; border: 2px solid #E2E8F0; background: white; border-radius: 12px; font-weight: 600; font-size: 0.85rem; color: var(--text-muted); cursor: pointer; text-align: center; }
+        .swell-btn.selected { transform: scale(1.05); box-shadow: 0 4px 12px rgba(0,0,0,0.1); border-color: transparent; color: white; }
+        .swell-none.selected { background: var(--success); } .swell-mild.selected { background: var(--warning); } .swell-mod.selected { background: #F97316; } .swell-sev.selected { background: var(--danger); }
+
+        /* Nav */
+        .nav-island { position: fixed; bottom: 24px; left: 50%; transform: translateX(-50%); width: 95%; max-width: 480px; background: rgba(255, 255, 255, 0.95); backdrop-filter: blur(16px); padding: 10px 6px; border-radius: 30px; box-shadow: 0 10px 40px rgba(15, 23, 42, 0.1); display: flex; justify-content: space-between; align-items: center; z-index: 100; border: 1px solid rgba(255,255,255,0.8); }
+        .nav-item { display: flex; flex-direction: column; align-items: center; color: #94A3B8; font-size: 0.65rem; font-weight: 600; padding: 8px 4px; border-radius: 16px; cursor: pointer; transition: all 0.3s ease; flex: 1; }
+        .nav-item.active { color: var(--primary); background: var(--primary-light); transform: translateY(-2px); }
+        .nav-item svg { width: 22px; height: 22px; margin-bottom: 4px; stroke: currentColor; stroke-width: 2.5; fill: none; }
+        
+        /* Med Utils */
+        .med-input { border: 1px solid #E2E8F0; padding: 14px; background: white; border-radius: 12px; font-size: 1rem; width: 100%; margin-bottom: 10px; box-sizing: border-box;}
+        .time-input-group { display: flex; align-items: center; gap: 8px; margin-bottom: 16px; }
+        .time-num-input { width: 60px; padding: 12px; border: 1px solid #E2E8F0; border-radius: 12px; text-align: center; font-size: 1.2rem; font-weight: 600; background: white; }
+        .time-separator { font-size: 1.5rem; font-weight: 700; color: var(--text-muted); padding-bottom: 4px; }
+        .ampm-toggle { display: flex; background: #F1F5F9; border-radius: 12px; padding: 4px; margin-left: 8px; }
+        .ampm-btn { padding: 8px 12px; border: none; background: transparent; border-radius: 8px; font-weight: 600; color: var(--text-muted); cursor: pointer; transition: all 0.2s; }
+        .ampm-btn.active { background: white; color: var(--primary); box-shadow: 0 2px 4px rgba(0,0,0,0.05); }
+        .freq-toggle-group { margin-bottom: 12px; }
+        .freq-options { display: flex; gap: 8px; }
+        .freq-btn { flex: 1; padding: 10px; border: 1px solid #E2E8F0; background: white; border-radius: 12px; font-weight: 600; color: var(--text-muted); cursor: pointer; }
+        .freq-btn.active { background: var(--primary-light); color: var(--primary-dark); border-color: var(--primary); }
+        .btn-add-med { background: var(--accent); color: white; border: none; width: 100%; padding: 14px; border-radius: 12px; font-weight: 600; font-size: 1rem; cursor: pointer; }
+    </style>
+</head>
+<body>
+
+<header>
+    <h1 id="greeting">Hello!</h1>
+    <p>Let's manage your health together.</p>
+</header>
+
+<div class="container">
+
+    <!-- TAB 1: LEARN -->
+    <div id="tab-learn" class="tab-content active">
+        <div class="card card-hero">
+            <h2><span style="font-size: 1.5rem;">👋</span> Why I Built This</h2>
+            <p>I created this app because I am a diabetic, just like you, and I am trying to do better every single day. Managing our health can be overwhelming, but we don't have to do it alone. This is my personal toolkit to stay on track.</p>
+        </div>
+        <div class="card">
+            <h2>The Plate Method</h2>
+            <p style="color: var(--text-muted); font-size: 1.1rem; margin-bottom: 20px; text-align:center;">Tap and hold a slice to pause!</p>
+            <div class="plate-container">
+                <div class="plate-popups">
+                    <div id="pop-veg-1" class="food-bubble bubble-veg-1">🥦 Broccoli</div>
+                    <div id="pop-veg-2" class="food-bubble bubble-veg-2">🥬 Spinach</div>
+                    <div id="pop-pro-1" class="food-bubble bubble-pro-1">🐟 Salmon</div>
+                    <div id="pop-pro-2" class="food-bubble bubble-pro-2">🍗 Chicken</div>
+                    <div id="pop-carb-1" class="food-bubble bubble-carb-1">🥣 Oats</div>
+                    <div id="pop-carb-2" class="food-bubble bubble-carb-2">🍠 Sweet Potato</div>
+                </div>
+                <svg class="plate-svg" viewBox="0 0 220 220" xmlns="http://www.w3.org/2000/svg">
+                    <defs>
+                        <linearGradient id="gradVeg" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#4ADE80;stop-opacity:1" /><stop offset="100%" style="stop-color:#16A34A;stop-opacity:1" /></linearGradient>
+                        <linearGradient id="gradPro" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#F87171;stop-opacity:1" /><stop offset="100%" style="stop-color:#DC2626;stop-opacity:1" /></linearGradient>
+                        <linearGradient id="gradCarb" x1="0%" y1="0%" x2="100%" y2="100%"><stop offset="0%" style="stop-color:#FDE047;stop-opacity:1" /><stop offset="100%" style="stop-color:#EAB308;stop-opacity:1" /></linearGradient>
+                    </defs>
+                    <g id="slice-veg" class="plate-slice" onmousedown="manualPress('veg')" onmouseup="manualRelease()" ontouchstart="manualPress('veg')" ontouchend="manualRelease()" onmouseleave="manualRelease()">
+                        <path d="M 108,110 L 108,10 A 100,100 0 0 0 108,210 Z" fill="url(#gradVeg)" stroke="white" stroke-width="2" />
+                        <text x="55" y="100" class="slice-icon" text-anchor="middle">🥬</text>
+                        <text x="55" y="125" class="slice-text" text-anchor="middle">Veggies</text>
+                        <text x="55" y="142" class="slice-text" text-anchor="middle" font-size="12" font-weight="400">(50%)</text>
+                    </g>
+                    <g id="slice-pro" class="plate-slice" onmousedown="manualPress('pro')" onmouseup="manualRelease()" ontouchstart="manualPress('pro')" ontouchend="manualRelease()" onmouseleave="manualRelease()">
+                        <path d="M 118,102 L 118,2 A 100,100 0 0 1 218,102 Z" fill="url(#gradPro)" stroke="white" stroke-width="2" />
+                        <text x="155" y="60" class="slice-icon" text-anchor="middle">🍗</text>
+                        <text x="155" y="85" class="slice-text" text-anchor="middle">Protein</text>
+                        <text x="155" y="102" class="slice-text" text-anchor="middle" font-size="12" font-weight="400">(25%)</text>
+                    </g>
+                    <g id="slice-carb" class="plate-slice" onmousedown="manualPress('carb')" onmouseup="manualRelease()" ontouchstart="manualPress('carb')" ontouchend="manualRelease()" onmouseleave="manualRelease()">
+                        <path d="M 118,118 L 218,118 A 100,100 0 0 1 118,218 Z" fill="url(#gradCarb)" stroke="white" stroke-width="2" />
+                        <text x="155" y="160" class="slice-icon" text-anchor="middle">🍚</text>
+                        <text x="155" y="185" class="slice-text slice-text-dark" text-anchor="middle">Carbs</text>
+                        <text x="155" y="202" class="slice-text slice-text-dark" text-anchor="middle" font-size="12" font-weight="400">(25%)</text>
+                    </g>
+                </svg>
+            </div>
+        </div>
+        <div class="card disclaimer">
+            <h2>Medical Disclaimer</h2>
+            <p>I am not a doctor. The content provided is for educational purposes only. Please consult your physician before making any changes to your diet, lifestyle, or medication regimen.</p>
+        </div>
+        <div class="footer-legal">© 2024 Diabetic Companion.<br>Use at your own risk. Consult a physician.</div>
+    </div>
+
+    <!-- TAB 2: SHOP -->
+    <div id="tab-shop" class="tab-content">
+        <p style="color: var(--text-muted); font-size: 1rem; text-align: center; margin-bottom: 24px;">Click <strong>Recipe</strong> to see meal ideas!</p>
+        <div id="recipe-active-banner" class="recipe-banner">
+            <span>Ingredients Highlighted</span>
+            <button class="btn-clear-highlight" onclick="openClearModal()">Clear Highlights</button>
+        </div>
+        <div class="aisle-title">Produce</div>
+        <div class="shop-grid" id="list-produce">
+            <div class="shop-item" data-id="greens" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Spinach / Kale</span></div><button class="btn-recipe" onclick="showRecipe(event, 'greens')">Recipe</button></div>
+            <div class="shop-item" data-id="berries" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Berries</span></div><button class="btn-recipe" onclick="showRecipe(event, 'berries')">Recipe</button></div>
+            <div class="shop-item" data-id="avocado" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Avocados</span></div><button class="btn-recipe" onclick="showRecipe(event, 'avocado')">Recipe</button></div>
+            <div class="shop-item" data-id="broccoli" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Broccoli</span></div><button class="btn-recipe" onclick="showRecipe(event, 'broccoli')">Recipe</button></div>
+            <div class="shop-item" data-id="zucchini" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Zucchini</span></div><button class="btn-recipe" onclick="showRecipe(event, 'zucchini')">Recipe</button></div>
+            <div class="shop-item" data-id="cauliflower" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Cauliflower</span></div><button class="btn-recipe" onclick="showRecipe(event, 'cauliflower')">Recipe</button></div>
+            <div class="shop-item" data-id="sweetpotato" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Sweet Potatoes</span></div><button class="btn-recipe" onclick="showRecipe(event, 'sweetpotato')">Recipe</button></div>
+        </div>
+        <div class="aisle-title">Protein & Dairy</div>
+        <div class="shop-grid" id="list-protein">
+            <div class="shop-item" data-id="salmon" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Salmon</span></div><button class="btn-recipe" onclick="showRecipe(event, 'salmon')">Recipe</button></div>
+            <div class="shop-item" data-id="eggs" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Eggs</span></div><button class="btn-recipe" onclick="showRecipe(event, 'eggs')">Recipe</button></div>
+            <div class="shop-item" data-id="yogurt" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Greek Yogurt</span></div><button class="btn-recipe" onclick="showRecipe(event, 'yogurt')">Recipe</button></div>
+            <div class="shop-item" data-id="turkey" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Turkey (Lean)</span></div><button class="btn-recipe" onclick="showRecipe(event, 'turkey')">Recipe</button></div>
+            <div class="shop-item" data-id="tofu" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Tofu</span></div><button class="btn-recipe" onclick="showRecipe(event, 'tofu')">Recipe</button></div>
+            <div class="shop-item" data-id="cottage" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Cottage Cheese</span></div><button class="btn-recipe" onclick="showRecipe(event, 'cottage')">Recipe</button></div>
+        </div>
+        <div class="aisle-title">Pantry</div>
+        <div class="shop-grid" id="list-pantry">
+             <div class="shop-item" data-id="lentils" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Lentils / Beans</span></div><button class="btn-recipe" onclick="showRecipe(event, 'lentils')">Recipe</button></div>
+             <div class="shop-item" data-id="oats" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Steel Cut Oats</span></div><button class="btn-recipe" onclick="showRecipe(event, 'oats')">Recipe</button></div>
+             <div class="shop-item" data-id="nuts" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Nuts (Almonds)</span></div><button class="btn-recipe" onclick="showRecipe(event, 'nuts')">Recipe</button></div>
+             <div class="shop-item" data-id="quinoa" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Quinoa</span></div><button class="btn-recipe" onclick="showRecipe(event, 'quinoa')">Recipe</button></div>
+             <div class="shop-item" data-id="chia" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Chia Seeds</span></div><button class="btn-recipe" onclick="showRecipe(event, 'chia')">Recipe</button></div>
+             <div class="shop-item" data-id="hummus" onclick="toggleShopItem(this)"><div class="shop-item-left"><div class="checkbox-circle"></div><span class="item-name">Hummus</span></div><button class="btn-recipe" onclick="showRecipe(event, 'hummus')">Recipe</button></div>
+        </div>
+        <button class="btn-outline btn-danger" onclick="openClearModal()">Clear All Checked Items</button>
+    </div>
+
+    <!-- TAB 3: DAILY -->
+    <div id="tab-daily" class="tab-content">
+        <h2 style="margin: 0 0 20px 0; font-family: 'Lora', serif; font-size: 1.6rem; color: var(--primary-dark);">Daily Habits</h2>
+        <div class="habit-stack">
+            <div class="habit-card" id="habit-meds">
+                <div class="habit-header" onclick="toggleHabit('habit-meds')">
+                    <div class="habit-checkbox">✓</div>
+                    <div class="habit-info"><span class="habit-title">Medication</span><span class="habit-subtitle">Did you take your daily meds?</span></div>
+                    <div class="habit-expand-btn" onclick="toggleDetails(event, 'habit-meds')">▼</div>
+                </div>
+                <div class="habit-details">
+                    <div class="details-content">
+                        <strong>My Medication List:</strong>
+                        <datalist id="medication-options">
+                            <option value="Metformin (Glucophage)"><option value="Glipizide (Glucotrol)"><option value="Insulin Glargine (Lantus)"><option value="Ozempic (Semaglutide)"><option value="Mounjaro (Tirzepatide)"><option value="Trulicity (Dulaglutide)">
+                        </datalist>
+                        <input type="text" id="new-med-name" class="med-input" list="medication-options" placeholder="Medication Name">
+                        <div class="freq-toggle-group">
+                            <div class="freq-options"><button id="btn-daily" class="freq-btn active" onclick="setFrequency('daily')">Daily</button><button id="btn-weekly" class="freq-btn" onclick="setFrequency('weekly')">Weekly</button></div>
+                        </div>
+                        <div id="day-select-group" class="med-input-group" style="display:none; margin-bottom:12px;"><select id="new-med-day" class="med-input"><option>Monday</option><option>Tuesday</option><option>Wednesday</option><option>Thursday</option><option>Friday</option></select></div>
+                        <div class="time-input-group">
+                            <input type="number" id="new-med-hour" class="time-num-input" placeholder="12" min="1" max="12"><span class="time-separator">:</span><input type="number" id="new-med-min" class="time-num-input" placeholder="00" min="0" max="59">
+                            <div class="ampm-toggle"><button class="ampm-btn active" id="btn-am" onclick="setAmPm('AM')">AM</button><button class="ampm-btn" id="btn-pm" onclick="setAmPm('PM')">PM</button></div>
+                        </div>
+                        <button class="btn-add-med" onclick="addMedication()">Add Medication</button>
+                        <ul class="med-list" id="medication-list-container"></ul>
+                    </div>
+                </div>
+            </div>
+            <div class="habit-card" id="habit-feet" onclick="toggleHabit('habit-feet')"><div class="habit-header"><div class="habit-checkbox">✓</div><div class="habit-info"><span class="habit-title">Foot Check</span><span class="habit-subtitle">Inspect for cuts or sores.</span></div></div></div>
+            <div class="habit-card" id="habit-water" onclick="toggleHabit('habit-water')"><div class="habit-header"><div class="habit-checkbox">✓</div><div class="habit-info"><span class="habit-title">Hydration</span><span class="habit-subtitle">Drink water today.</span></div></div></div>
+            <div class="habit-card" id="habit-move" onclick="toggleHabit('habit-move')"><div class="habit-header"><div class="habit-checkbox">✓</div><div class="habit-info"><span class="habit-title">Movement</span><span class="habit-subtitle">15 min walk after meals.</span></div></div></div>
+        </div>
+        <button class="btn-primary" onclick="resetHabits()">Reset Day</button>
+    </div>
+
+    <!-- TAB 4: SYMPTOMS (JOURNAL) -->
+    <div id="tab-journal" class="tab-content">
+        <div class="tip-box"><div class="tip-icon">🎙️</div><div class="tip-content"><strong>Quick Tip:</strong> Tap the microphone on your keyboard to dictate notes!</div></div>
+        <div class="card">
+            <h2>Symptom Tracker</h2>
+            <div class="symptom-grid">
+                <div id="btn-legs" class="symptom-btn" onclick="openSymptomModal('legs', 'Leg Swelling')"><span class="sym-icon">🦵</span><span class="sym-label">Leg Swelling</span></div>
+                <div id="btn-neuro" class="symptom-btn" onclick="openSymptomModal('neuro', 'Neuropathy')"><span class="sym-icon">⚡</span><span class="sym-label">Tingling</span></div>
+                <div id="btn-vision" class="symptom-btn" onclick="openSymptomModal('vision', 'Vision')"><span class="sym-icon">👁️</span><span class="sym-label">Vision</span></div>
+                <div id="btn-energy" class="symptom-btn" onclick="openSymptomModal('energy', 'Fatigue')"><span class="sym-icon">🔋</span><span class="sym-label">Energy</span></div>
+                <div id="btn-sugar" class="symptom-btn" onclick="openSymptomModal('sugar', 'Blood Sugar')"><span class="sym-icon">🩸</span><span class="sym-label">Shaky/Dizzy</span></div>
+                <div id="btn-skin" class="symptom-btn" onclick="openSymptomModal('skin', 'Skin Health')"><span class="sym-icon">🩹</span><span class="sym-label">Wounds</span></div>
+            </div>
+            <label style="font-weight:600;display:block;margin-top:15px;">Activity/Diet Log:</label>
+            <textarea id="journal-activity" class="journal-input" placeholder="What did you eat? How much did you move?"></textarea>
+            <button class="btn-primary" onclick="saveJournalEntry()">Save Entry</button>
+        </div>
+        <h3 style="margin:20px 0 10px; font-family:'Lora', serif;">History</h3>
+        <ul id="journal-history" class="history-list"></ul>
+    </div>
+
+    <!-- TAB 5: GLUCOSE (NEW) -->
+    <div id="tab-glucose" class="tab-content">
+        <div class="card">
+            <h2>Glucose Log</h2>
+            <input type="number" id="gluc-value" class="gluc-big-input" placeholder="---">
+            <span class="gluc-unit">mg/dL</span>
+            <div class="gluc-context-grid">
+                <div class="gluc-context-btn" onclick="selectGlucContext(this, 'Fasting')">Fasting</div>
+                <div class="gluc-context-btn" onclick="selectGlucContext(this, 'Before Meal')">Pre-Meal</div>
+                <div class="gluc-context-btn" onclick="selectGlucContext(this, 'After Meal')">Post-Meal</div>
+                <div class="gluc-context-btn" onclick="selectGlucContext(this, 'Bedtime')">Bedtime</div>
+            </div>
+            <div class="time-input-group" style="justify-content:center;">
+                <input type="number" id="gluc-hour" class="time-num-input" placeholder="12" min="1" max="12"><span class="time-separator">:</span><input type="number" id="gluc-min" class="time-num-input" placeholder="00" min="0" max="59">
+                <div class="ampm-toggle"><button class="ampm-btn active" id="gluc-am" onclick="setGlucAmPm('AM')">AM</button><button class="ampm-btn" id="gluc-pm" onclick="setGlucAmPm('PM')">PM</button></div>
+            </div>
+            <textarea id="gluc-notes" class="journal-input" placeholder="Notes..." style="min-height:60px;"></textarea>
+            <button class="btn-primary" onclick="saveGlucoseEntry()">Save Reading</button>
+        </div>
+        <h3 style="margin:20px 0 10px; font-family:'Lora', serif;">Recent Readings</h3>
+        <ul id="glucose-history" class="history-list"></ul>
+    </div>
+
+</div>
+
+<!-- CUSTOM CLEAR CONFIRM MODAL -->
+<div id="clear-shop-modal" class="modal-overlay" style="z-index:4100;">
+    <div class="modal-card">
+        <h2 style="color: var(--danger); margin-top:0;">Are you sure?</h2>
+        <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.5;">This will uncheck every item on your shopping list.</p>
+        <div style="display:flex; gap:10px; margin-top:20px;">
+            <button class="btn-outline" onclick="closeClearModal()" style="margin-top:0; flex:1;">Cancel</button>
+            <button class="btn-primary" onclick="confirmClearShop()" style="margin-top:0; flex:1; background-color:var(--danger);">Yes, Clear</button>
+        </div>
+    </div>
+</div>
+
+<!-- MODALS & NAV -->
+<div id="symptom-modal" class="recipe-modal" style="z-index:4000;">
+    <div class="recipe-header"><h2 id="symptom-title" class="recipe-title">Log Symptom</h2><button class="recipe-close" onclick="closeSymptomModal()">×</button></div>
+    <div class="recipe-content">
+        <div class="swell-selector">
+            <div class="swell-btn swell-none" onclick="setSymptomSeverity('None', this)">None</div>
+            <div class="swell-btn swell-mild" onclick="setSymptomSeverity('Mild', this)">Mild</div>
+            <div class="swell-btn swell-mod" onclick="setSymptomSeverity('Moderate', this)">Mod</div>
+            <div class="swell-btn swell-sev" onclick="setSymptomSeverity('Severe', this)">Severe</div>
+        </div>
+        <textarea id="symptom-notes" class="journal-input" style="min-height:100px; margin-top:15px;" placeholder="Details..."></textarea>
+    </div>
+    <button class="btn-primary" onclick="confirmSymptom()">Log</button>
+</div>
+<div id="modal-overlay" class="modal-overlay" onclick="closeModals()"></div>
+
+<nav class="nav-island">
+    <div class="nav-item active" onclick="switchTab('learn', this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"></path><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"></path></svg>Learn</div>
+    <div class="nav-item" onclick="switchTab('shop', this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><circle cx="9" cy="21" r="1"></circle><circle cx="20" cy="21" r="1"></circle><path d="M1 1h4l2.68 13.39a2 2 0 0 0 2 1.61h9.72a2 2 0 0 0 2-1.61L23 6H6"></path></svg>Shop</div>
+    <div class="nav-item" onclick="switchTab('daily', this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"></path><polyline points="22 4 12 14.01 9 11.01"></polyline></svg>Daily</div>
+    <div class="nav-item" onclick="switchTab('journal', this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"></path><polyline points="14 2 14 8 20 8"></polyline><line x1="16" y1="13" x2="8" y2="13"></line></svg>Symp</div>
+    <div class="nav-item" onclick="switchTab('glucose', this)"><svg viewBox="0 0 24 24" stroke-linecap="round" stroke-linejoin="round"><path d="M22 12h-4l-3 9L9 3l-3 9H2"></path></svg>Gluc</div>
+</nav>
+
+<!-- RECIPE MODAL -->
+<div id="recipe-modal" class="recipe-modal">
+    <div class="recipe-header">
+        <div><span class="recipe-tag">Diabetic Friendly</span><h2 id="modal-title" class="recipe-title">Recipe Title</h2></div>
+        <button class="recipe-close" onclick="closeRecipe()">×</button>
+    </div>
+    <div class="recipe-content">
+        <div class="recipe-section-title">Ingredients Needed</div>
+        <div class="recipe-ingredients" id="modal-ingredients"></div>
+        <div class="recipe-section-title">Instructions</div>
+        <p class="recipe-instructions" id="modal-instructions"></p>
+    </div>
+    <button class="btn-primary" onclick="closeRecipe()">Got it, Thanks!</button>
+</div>
+
+<!-- DISCLAIMER MODAL -->
+<div id="disclaimer-modal" class="modal-overlay">
+    <div class="modal-card">
+        <h2 style="color: var(--danger); margin-top:0;">Important</h2>
+        <p style="color: var(--text-muted); font-size: 1rem; line-height: 1.5;">This app is for informational purposes only. I am not a doctor.<br><br>Please consult your physician before making any changes to your diet, lifestyle, or <strong>medication regimen</strong>.</p>
+        <button class="btn-primary" onclick="closeModal()">I Understand</button>
+    </div>
+</div>
+
+<script>
+    // --- GLOBAL & INIT ---
+    document.addEventListener('DOMContentLoaded', () => {
+        setGreeting(); loadShoppingList(); loadHabits(); loadMedications(); loadJournalHistory(); loadGlucoseHistory(); checkDisclaimer(); startRotation();
+        // Init Time
+        const now = new Date(); let h = now.getHours(); const m = now.getMinutes(); const ampm = h >= 12 ? 'PM' : 'AM'; h = h % 12; h = h ? h : 12; const minStr = m < 10 ? '0'+m : m;
+        document.getElementById('new-med-hour').value = h; document.getElementById('new-med-min').value = minStr; setAmPm(ampm);
+        document.getElementById('gluc-hour').value = h; document.getElementById('gluc-min').value = minStr; setGlucAmPm(ampm);
+    });
+
+    function setGreeting() {
+        const hour = new Date().getHours();
+        const el = document.getElementById('greeting');
+        if (hour < 12) el.innerText = "Good Morning!"; else if (hour < 18) el.innerText = "Good Afternoon!"; else el.innerText = "Good Evening!";
+    }
+
+    function switchTab(tabName, navElement) {
+        document.querySelectorAll('.tab-content').forEach(el => el.classList.remove('active'));
+        document.getElementById('tab-' + tabName).classList.add('active');
+        document.querySelectorAll('.nav-item').forEach(el => el.classList.remove('active'));
+        navElement.classList.add('active');
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+    
+    function closeModals() {
+        document.getElementById('modal-overlay').classList.remove('show');
+        document.querySelectorAll('.recipe-modal').forEach(m => m.classList.remove('show'));
+    }
+    
+    function checkDisclaimer() { if (!localStorage.getItem('diabeticApp_agreed')) setTimeout(() => document.getElementById('disclaimer-modal').classList.add('show'), 500); }
+    function closeModal() { document.getElementById('disclaimer-modal').classList.remove('show'); localStorage.setItem('diabeticApp_agreed', 'true'); }
+
+    // --- SHOPPING & RECIPES ---
+    const recipes = {
+        'greens': { title: "Power Green Frittata", ingredients: ["Spinach / Kale", "Eggs", "Avocados (Side)"], relatedIds: ['greens', 'eggs', 'avocado'], instructions: "1. Sauté spinach in a non-stick pan until wilted.<br>2. Whisk 2-3 eggs and pour over spinach.<br>3. Cook on low heat until set. Flip if desired.<br>4. Serve with sliced avocado." },
+        'berries': { title: "Antioxidant Parfait", ingredients: ["Berries", "Greek Yogurt", "Nuts"], relatedIds: ['berries', 'yogurt', 'nuts'], instructions: "1. Scoop yogurt into a bowl.<br>2. Top with berries.<br>3. Sprinkle with crushed nuts." },
+        'avocado': { title: "Avocado & Salmon Salad", ingredients: ["Avocados", "Salmon", "Spinach / Kale"], relatedIds: ['avocado', 'salmon', 'greens'], instructions: "1. Bake salmon fillet.<br>2. Toss spinach in lemon juice.<br>3. Flake salmon over greens.<br>4. Add avocado." },
+        'broccoli': { title: "Roasted Broccoli & Eggs", ingredients: ["Broccoli", "Eggs", "Nuts"], relatedIds: ['broccoli', 'eggs', 'nuts'], instructions: "1. Roast broccoli at 400°F.<br>2. Fry or poach eggs.<br>3. Serve together." },
+        'salmon': { title: "Lemon Herb Salmon", ingredients: ["Salmon", "Broccoli", "Steel Cut Oats"], relatedIds: ['salmon', 'broccoli', 'oats'], instructions: "1. Season salmon with lemon/herbs.<br>2. Pan sear.<br>3. Serve with steamed broccoli and side of oats." },
+        'eggs': { title: "Veggie Scramble", ingredients: ["Eggs", "Spinach / Kale", "Avocados"], relatedIds: ['eggs', 'greens', 'avocado'], instructions: "1. Whisk eggs.<br>2. Scramble with spinach.<br>3. Serve with avocado." },
+        'yogurt': { title: "Creamy Berry Bowl", ingredients: ["Greek Yogurt", "Berries", "Nuts"], relatedIds: ['yogurt', 'berries', 'nuts'], instructions: "1. Mix yogurt with vanilla.<br>2. Add berries and nuts." },
+        'lentils': { title: "Lentil & Spinach Stew", ingredients: ["Lentils / Beans", "Spinach / Kale", "Broccoli"], relatedIds: ['lentils', 'greens', 'broccoli'], instructions: "1. Simmer lentils.<br>2. Add veggies near end.<br>3. Season." },
+        'oats': { title: "Hearty Nut Oatmeal", ingredients: ["Steel Cut Oats", "Nuts", "Berries"], relatedIds: ['oats', 'nuts', 'berries'], instructions: "1. Cook oats.<br>2. Top with berries and nuts." },
+        'nuts': { title: "Trail Mix Snack", ingredients: ["Nuts", "Berries"], relatedIds: ['nuts', 'berries'], instructions: "1. Combine nuts and berries.<br>2. Portion into small bags." },
+        'turkey': { title: "Turkey & Quinoa Stuffed Peppers", ingredients: ["Turkey (Lean)", "Quinoa", "Spinach / Kale"], relatedIds: ['turkey', 'quinoa', 'greens'], instructions: "1. Cook quinoa.<br>2. Brown turkey.<br>3. Mix with spinach and stuff into peppers.<br>4. Bake at 375°F for 20 mins." },
+        'tofu': { title: "Sesame Tofu Stir-fry", ingredients: ["Tofu", "Broccoli", "Zucchini"], relatedIds: ['tofu', 'broccoli', 'zucchini'], instructions: "1. Press tofu and cube.<br>2. Stir fry with veggies and soy sauce." },
+        'cottage': { title: "Savory Cottage Bowl", ingredients: ["Cottage Cheese", "Avocados", "Nuts"], relatedIds: ['cottage', 'avocado', 'nuts'], instructions: "1. Bowl of cottage cheese.<br>2. Top with diced avocado and seeds/nuts." },
+        'quinoa': { title: "Mediterranean Quinoa Salad", ingredients: ["Quinoa", "Spinach / Kale", "Hummus"], relatedIds: ['quinoa', 'greens', 'hummus'], instructions: "1. Cook quinoa and cool.<br>2. Toss with spinach and lemon dressing.<br>3. Serve with hummus." },
+        'chia': { title: "Chia Seed Pudding", ingredients: ["Chia Seeds", "Greek Yogurt", "Berries"], relatedIds: ['chia', 'yogurt', 'berries'], instructions: "1. Mix 3 tbsp chia with 1 cup milk/yogurt.<br>2. Refrigerate overnight.<br>3. Top with berries." },
+        'hummus': { title: "Veggie Dipper Plate", ingredients: ["Hummus", "Broccoli", "Cauliflower"], relatedIds: ['hummus', 'broccoli', 'cauliflower'], instructions: "1. Plate hummus.<br>2. Serve with raw crunchy veggies." },
+        'zucchini': { title: "Zucchini Noodles (Zoodles)", ingredients: ["Zucchini", "Turkey (Lean)"], relatedIds: ['zucchini', 'turkey'], instructions: "1. Spiralize zucchini.<br>2. Sauté briefly.<br>3. Top with turkey meat sauce." },
+        'cauliflower': { title: "Cauliflower Fried Rice", ingredients: ["Cauliflower", "Eggs", "Lentils / Beans"], relatedIds: ['cauliflower', 'eggs', 'lentils'], instructions: "1. Rice the cauliflower.<br>2. Stir fry with egg and veggies." },
+        'sweetpotato': { title: "Stuffed Sweet Potato", ingredients: ["Sweet Potatoes", "Lentils / Beans", "Spinach / Kale"], relatedIds: ['sweetpotato', 'lentils', 'greens'], instructions: "1. Bake potato.<br>2. Stuff with cooked lentils and spinach." }
+    };
+
+    function toggleShopItem(el) { el.classList.toggle('checked'); if(navigator.vibrate) navigator.vibrate(5); saveShoppingList(); }
+    function saveShoppingList() { 
+        const checkedItems = [];
+        document.querySelectorAll('.shop-item').forEach((item) => {
+            if (item.classList.contains('checked')) {
+                const id = item.getAttribute('data-id');
+                if(id) checkedItems.push(id);
+            }
+        });
+        localStorage.setItem('diabeticApp_shop_v3', JSON.stringify(checkedItems));
+    }
+    function loadShoppingList() { 
+        const saved = localStorage.getItem('diabeticApp_shop_v3');
+        if (saved) {
+            const checkedIds = JSON.parse(saved);
+            checkedIds.forEach(id => {
+                const item = document.querySelector(`.shop-item[data-id="${id}"]`);
+                if(item) item.classList.add('checked');
+            });
+        }
+    }
+    
+    // --- NEW ROBUST CLEAR LOGIC ---
+    function openClearModal() {
+        document.getElementById('clear-shop-modal').classList.add('show');
+    }
+    function closeClearModal() {
+        document.getElementById('clear-shop-modal').classList.remove('show');
+    }
+    function confirmClearShop() {
+        document.querySelectorAll('.shop-item').forEach(item => {
+            item.classList.remove('checked');
+            item.classList.remove('highlight-match');
+        });
+        const banner = document.getElementById('recipe-active-banner');
+        if(banner) banner.classList.remove('visible');
+        localStorage.removeItem('diabeticApp_shop_v3');
+        closeClearModal();
+    }
+    
+    // --- Old Function (Kept for safety/binding) ---
+    function actionClearShop() { openClearModal(); }
+
+
+    function showRecipe(e, id) { 
+        e.stopPropagation();
+        const recipe = recipes[id];
+        if(!recipe) return;
+        document.getElementById('modal-title').innerText = recipe.title;
+        document.getElementById('modal-instructions').innerHTML = recipe.instructions;
+        const ingList = document.getElementById('modal-ingredients');
+        ingList.innerHTML = '';
+        recipe.ingredients.forEach(ing => { const li = document.createElement('li'); li.innerText = ing; ingList.appendChild(li); });
+        document.getElementById('recipe-modal').classList.add('show');
+        document.getElementById('modal-overlay').classList.add('show');
+        clearHighlights();
+        document.getElementById('recipe-active-banner').classList.add('visible');
+        recipe.relatedIds.forEach(relatedId => {
+            const itemEl = document.querySelector(`.shop-item[data-id="${relatedId}"]`);
+            if(itemEl) itemEl.classList.add('highlight-match');
+        });
+    }
+    function clearHighlights() { 
+        document.querySelectorAll('.shop-item').forEach(el => el.classList.remove('highlight-match')); 
+        const banner = document.getElementById('recipe-active-banner');
+        if(banner) banner.classList.remove('visible'); 
+    }
+    function closeRecipe() { document.getElementById('recipe-modal').classList.remove('show'); document.getElementById('modal-overlay').classList.remove('show'); }
+
+    // --- GLUCOSE LOGIC ---
+    let currentGlucAmPm = 'AM'; let selectedGlucContext = '';
+    function setGlucAmPm(val) { currentGlucAmPm = val; document.getElementById('gluc-am').classList.toggle('active', val === 'AM'); document.getElementById('gluc-pm').classList.toggle('active', val === 'PM'); }
+    function selectGlucContext(btn, context) { selectedGlucContext = context; document.querySelectorAll('.gluc-context-btn').forEach(b => b.classList.remove('active')); btn.classList.add('active'); }
+    function saveGlucoseEntry() {
+        const val = document.getElementById('gluc-value').value;
+        const hour = document.getElementById('gluc-hour').value;
+        const min = document.getElementById('gluc-min').value;
+        const notes = document.getElementById('gluc-notes').value;
+        if(!val) { alert("Please enter a blood sugar value."); return; }
+        const entry = { val: val, context: selectedGlucContext || 'General', time: `${hour}:${min.padStart(2,'0')} ${currentGlucAmPm}`, date: new Date().toLocaleDateString(), notes: notes };
+        let history = JSON.parse(localStorage.getItem('diabeticApp_glucose') || '[]');
+        history.unshift(entry);
+        localStorage.setItem('diabeticApp_glucose', JSON.stringify(history));
+        document.getElementById('gluc-value').value = ''; document.getElementById('gluc-notes').value = ''; 
+        document.querySelectorAll('.gluc-context-btn').forEach(b => b.classList.remove('active')); selectedGlucContext = '';
+        renderGlucoseHistory();
+    }
+    function renderGlucoseHistory() {
+        const list = document.getElementById('glucose-history');
+        const history = JSON.parse(localStorage.getItem('diabeticApp_glucose') || '[]');
+        list.innerHTML = '';
+        if(history.length === 0) { list.innerHTML = '<li style="text-align:center; color:#94A3B8; padding:20px;">No readings yet.</li>'; return; }
+        history.forEach((entry, index) => {
+            const li = document.createElement('li'); li.className = 'history-item';
+            const v = parseInt(entry.val);
+            let valClass = 'gluc-val-norm'; if(v < 70) valClass = 'gluc-val-low'; if(v > 180) valClass = 'gluc-val-high';
+            li.innerHTML = `<div class="history-date">${entry.date} • ${entry.time}<button class="del-entry" onclick="deleteGlucoseEntry(${index})">×</button></div><div style="display:flex; align-items:center; margin-bottom:6px;"><span class="gluc-reading-val ${valClass}">${entry.val}</span><span class="history-tag" style="background:#E2E8F0; color:#475569;">${entry.context}</span></div>${entry.notes ? `<div class="history-text" style="font-size:0.9rem;">${entry.notes}</div>` : ''}`;
+            list.appendChild(li);
+        });
+    }
+    function deleteGlucoseEntry(index) { if(confirm("Delete reading?")) { let history = JSON.parse(localStorage.getItem('diabeticApp_glucose') || '[]'); history.splice(index, 1); localStorage.setItem('diabeticApp_glucose', JSON.stringify(history)); renderGlucoseHistory(); } }
+    function loadGlucoseHistory() { renderGlucoseHistory(); }
+
+    // --- PLATE ANIMATION ---
+    let rotationInterval; let currentSliceIndex = 0; const sliceOrder = ['veg', 'pro', 'carb'];
+    function startRotation() { stopRotation(); rotationInterval = setInterval(() => { currentSliceIndex = (currentSliceIndex + 1) % sliceOrder.length; showSlice(sliceOrder[currentSliceIndex]); }, 3000); }
+    function stopRotation() { clearInterval(rotationInterval); }
+    function showSlice(sliceId) {
+        document.querySelectorAll('.food-bubble').forEach(el => el.classList.remove('show'));
+        document.querySelectorAll('.plate-slice').forEach(el => el.style.filter = 'none');
+        setTimeout(() => { const b1 = document.getElementById(`pop-${sliceId}-1`); const b2 = document.getElementById(`pop-${sliceId}-2`); if(b1) b1.classList.add('show'); setTimeout(() => { if(b2) b2.classList.add('show'); }, 100); }, 50);
+        const activeSlice = document.getElementById(`slice-${sliceId}`); if(activeSlice) activeSlice.style.filter = 'brightness(1.1)';
+    }
+    function manualPress(sliceId) { stopRotation(); showSlice(sliceId); if(navigator.vibrate) navigator.vibrate(5); }
+    function manualRelease() { startRotation(); }
+
+    // --- MEDS & HABITS & JOURNAL ---
+    let currentAmPm = 'AM'; let currentFrequency = 'daily';
+    function setAmPm(val) { currentAmPm = val; document.getElementById('btn-am').classList.toggle('active', val==='AM'); document.getElementById('btn-pm').classList.toggle('active', val==='PM'); }
+    function setFrequency(val) { currentFrequency = val; document.getElementById('btn-daily').classList.toggle('active', val==='daily'); document.getElementById('btn-weekly').classList.toggle('active', val==='weekly'); document.getElementById('day-select-group').style.display = val === 'weekly' ? 'flex' : 'none'; }
+    function toggleHabit(id) { document.getElementById(id).classList.toggle('done'); saveHabits(); }
+    function toggleDetails(e, id) { e.stopPropagation(); document.getElementById(id).classList.toggle('open'); }
+    function saveHabits() { const habits = {}; document.querySelectorAll('.habit-card').forEach(item => { habits[item.id] = item.classList.contains('done'); }); localStorage.setItem('diabeticApp_habits_v2', JSON.stringify(habits)); }
+    function loadHabits() { const saved = localStorage.getItem('diabeticApp_habits_v2'); if (saved) { const data = JSON.parse(saved); for (const [id, isDone] of Object.entries(data)) { const el = document.getElementById(id); if (el && isDone) el.classList.add('done'); } } }
+    function resetHabits() { const cards = document.querySelectorAll('.habit-card.done'); cards.forEach(t => t.classList.remove('done')); localStorage.removeItem('diabeticApp_habits_v2'); }
+    function addMedication() { 
+        const name = document.getElementById('new-med-name').value.trim();
+        let hour = document.getElementById('new-med-hour').value.trim();
+        let min = document.getElementById('new-med-min').value.trim();
+        if (name && hour) {
+            if(min.length === 1) min = '0' + min; if(!min) min = '00';
+            let timeString = `${hour}:${min} ${currentAmPm}`;
+            let scheduleInfo = currentFrequency === 'weekly' ? `Weekly (${document.getElementById('new-med-day').value})` : 'Daily';
+            const meds = getSavedMeds(); meds.push({ name, time: timeString, schedule: scheduleInfo }); localStorage.setItem('diabeticApp_meds', JSON.stringify(meds));
+            document.getElementById('new-med-name').value = '';
+            renderMeds();
+        } else { alert("Please enter name and time."); }
+    }
+    function deleteMedication(index) { const meds = getSavedMeds(); meds.splice(index, 1); localStorage.setItem('diabeticApp_meds', JSON.stringify(meds)); renderMeds(); }
+    function getSavedMeds() { const saved = localStorage.getItem('diabeticApp_meds'); return saved ? JSON.parse(saved) : []; }
+    function loadMedications() { renderMeds(); }
+    function renderMeds() {
+        const list = document.getElementById('medication-list-container'); const meds = getSavedMeds(); list.innerHTML = '';
+        if (meds.length === 0) { list.innerHTML = '<li style="color:#94a3b8; text-align:center; padding:10px; font-size:0.85rem;">No meds added yet.</li>'; return; }
+        meds.forEach((med, index) => { const li = document.createElement('li'); li.className = 'med-list-item'; li.innerHTML = `<div class="med-info-text"><span class="med-name-display">${med.name}</span><span class="med-time-display">${med.schedule ? med.schedule : 'Daily'} at ${med.time}</span></div><button class="btn-delete-med" onclick="deleteMedication(${index})">×</button>`; list.appendChild(li); });
+    }
+    
+    // Journal
+    let currentSymptomType = null; let tempSymptomSeverity = null; let pendingSymptoms = [];
+    function openSymptomModal(type, title) { currentSymptomType = type; document.getElementById('symptom-title').innerText = `Log ${title}`; document.getElementById('symptom-modal').classList.add('show'); document.getElementById('modal-overlay').classList.add('show'); }
+    function closeSymptomModal() { document.getElementById('symptom-modal').classList.remove('show'); document.getElementById('modal-overlay').classList.remove('show'); }
+    function setSymptomSeverity(lvl, btn) { tempSymptomSeverity = lvl; document.querySelectorAll('.swell-btn').forEach(b => b.classList.remove('selected')); btn.classList.add('selected'); }
+    function confirmSymptom() { const notes = document.getElementById('symptom-notes').value; pendingSymptoms.push({ type: currentSymptomType, severity: tempSymptomSeverity, notes: notes }); document.getElementById(`btn-${currentSymptomType}`).classList.add('logged'); closeSymptomModal(); }
+    function saveJournalEntry() { const act = document.getElementById('journal-activity').value; const entry = { date: new Date().toLocaleString(), symptoms: pendingSymptoms, activity: act }; let h = JSON.parse(localStorage.getItem('diabeticApp_journal') || '[]'); h.unshift(entry); localStorage.setItem('diabeticApp_journal', JSON.stringify(h)); renderJournalHistory(); pendingSymptoms = []; document.querySelectorAll('.symptom-btn').forEach(b => b.classList.remove('logged')); alert("Saved!"); }
+    function renderJournalHistory() { 
+        const list = document.getElementById('journal-history'); const h = JSON.parse(localStorage.getItem('diabeticApp_journal') || '[]'); list.innerHTML = '';
+        h.forEach((e, i) => { 
+            let symHtml = e.symptoms && e.symptoms.length ? e.symptoms.map(s => `<div><span class="history-tag" style="background:var(--primary); color:white;">${s.type}: ${s.severity}</span> ${s.notes}</div>`).join('') : 'No symptoms logged';
+            list.innerHTML += `<li class="history-item"><div class="history-date">${e.date}<button class="del-entry" onclick="deleteJournalEntry(${i})">×</button></div>${symHtml}<div class="history-text">${e.activity}</div></li>`; 
+        });
+    }
+    function deleteJournalEntry(index) { if(confirm("Delete entry?")) { let h = JSON.parse(localStorage.getItem('diabeticApp_journal') || '[]'); h.splice(index, 1); localStorage.setItem('diabeticApp_journal', JSON.stringify(h)); renderJournalHistory(); } }
+    function loadJournalHistory() { renderJournalHistory(); }
+</script>
+</body>
+</html>
